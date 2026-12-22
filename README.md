@@ -23,6 +23,10 @@ under Project > Settings > Environment Variables instead. Without it you get:
 Use Supabase's **Transaction pooler** connection string (Project > Connect, port 6543). The "Direct
 connection" string does not work from Vercel, because it needs IPv6.
 
+## Test User Account
+# Username: charityfidelis
+# Password: Fidelis@123
+
 ## Run locally
 Needs Python 3.11 or newer and a `DATABASE_URL` in `.env`: your Supabase string, or any Postgres.
 
@@ -42,23 +46,6 @@ Tables are created automatically the first time the app starts.
 directory or start command: Vercel detects FastAPI from `requirements.txt` and uses `index.py`
 (which defines `app`) as the entrypoint. `public/` (css and js) is served from Vercel's CDN.
 
-1. In Supabase, create a project, then copy the Transaction pooler connection string and put your
-   database password in it.
-2. Push this folder to a GitHub repository.
-3. In Vercel choose **Add New > Project**, import the repository and leave every setting as detected.
-   Add the environment variable `DATABASE_URL` (Production and Preview), then deploy.
-   Or from the terminal: `vercel` (preview) and `vercel --prod`.
-4. Create the test account from your own computer, with the same `DATABASE_URL` in `.env`:
-   ```bash
-   TEST_USER=judge@example.com TEST_PASSWORD="<choose one>" python -m scripts.seed
-   ```
-   In Windows PowerShell, set each value first with `$env:NAME="value"`, then run `python -m scripts.seed`.
-
-## Connecting the frontend to a separate API (optional)
-The JavaScript in `public/js/` is frontend only; the backend is the Python code in `app/`. By default
-the pages call the same site. To point them elsewhere set `API_URL` (published to the browser as
-`/js/config.js`), and on the API server set `CORS_ORIGINS` to the frontend's address. This setup is
-only tested with two copies of the app sharing one database.
 
 ## Security
 - Passwords hashed with scrypt and a per-user salt
@@ -95,9 +82,3 @@ scripts/seed.py   creates the judges' test account
 
 Tables are created automatically on startup. Adding columns to existing tables needs a migration tool, so add Alembic when the first stretch feature is built.
 
-## Known issues
-- The first request after a quiet period is slower (serverless start-up).
-- Free Supabase projects can be paused after a period of inactivity; restore the project in the dashboard before judging.
-- No password reset.
-- The failed-login limit is kept in memory, so on Vercel it applies per running instance and resets when one restarts.
-- `vercel dev` and a real Vercel deploy were not run when this was written (no Vercel login available); the app was tested with `uvicorn index:app`, including with Vercel's environment variables simulated, against PostgreSQL 16.
