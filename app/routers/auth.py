@@ -7,6 +7,7 @@ from sqlalchemy import select
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session
 
+from ..config import on_vercel
 from ..db import User
 from ..security import (drop_session, end_session, get_db, hash_password, require_user,
                         start_session, verify_password)
@@ -60,7 +61,8 @@ def signup(body: Credentials, request: Request, response: Response, db: Session 
 @router.post("/login")
 def login(body: Credentials, request: Request, response: Response, db: Session = Depends(get_db)):
     identifier, password = read(body)
-    key = f"{request.client.host if request.client else ''}|{identifier}"
+    forwarded = request.headers.get("x-forwarded-for", "").split(",")[0].strip() if on_vercel() else ""
+    key = f"{forwarded or (request.client.host if request.client else '')}|{identifier}"
     now = time.time()
     count, reset_at = failures.get(key, (0, now + WINDOW))
     if reset_at < now:

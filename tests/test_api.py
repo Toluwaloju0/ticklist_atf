@@ -4,7 +4,7 @@ import pytest
 from fastapi.testclient import TestClient
 from sqlalchemy import text
 
-from app.main import create_app
+from app.factory import create_app
 
 CREDS = {"identifier": "Alice@Example.com", "password": "password123"}
 
@@ -106,3 +106,28 @@ def test_frontend_config_and_cors(tmp_path, monkeypatch):
     r = client.post("/api/auth/signup", json={"identifier": "dave", "password": "password123"},
                     headers={"origin": "https://web.example.com"})
     assert r.status_code == 201 and "samesite=none" in r.headers["set-cookie"].lower()
+
+
+def test_app_refuses_to_start_without_database_url(tmp_path, monkeypatch):
+    from app import config
+    monkeypatch.setattr(config, "ROOT", tmp_path)          # a project folder with no .env file
+    monkeypatch.delenv("DATABASE_URL", raising=False)
+    with pytest.raises(config.ConfigError, match="DATABASE_URL is not set"):
+        create_app()
+    (tmp_path / ".env").write_text("DATABASE_URL=\n")      # present but empty still counts as missing
+    with pytest.raises(config.ConfigError):
+        create_app()
+    (tmp_path / ".env").write_text("DATABASE_URL=not-a-url\n")
+    monkeypatch.delenv("DATABASE_URL", raising=False)
+    with pytest.raises(config.ConfigError, match="not a valid"):
+        create_app()
+
+
+def test_app_starts_when_env_file_has_database_url(tmp_path, monkeypatch):
+    from app import config
+    monkeypatch.setattr(config, "ROOT", tmp_path)
+    monkeypatch.delenv("DATABASE_URL", raising=False)
+    (tmp_path / ".env").write_text(f"DATABASE_URL=sqlite:///{tmp_path}/e.db\n")
+    client = TestClient(create_app())
+    assert client.get("/healthz").text == "ok"
+    monkeypatch.delenv("DATABASE_URL", raising=False)  # load_dotenv wrote it into the process

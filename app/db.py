@@ -1,8 +1,10 @@
-import os
 from datetime import datetime, timezone
 
-from sqlalchemy import (Boolean, DateTime, ForeignKey, Integer, String, create_engine, event)
+from sqlalchemy import (Boolean, DateTime, ForeignKey, Integer, String, create_engine, event, text)
+from sqlalchemy.pool import NullPool
 from sqlalchemy.orm import DeclarativeBase, Mapped, mapped_column, relationship, sessionmaker
+
+from .config import get_database_url, on_vercel
 
 
 def utcnow() -> datetime:
@@ -49,18 +51,19 @@ class Item(Base):
 
 
 def make_engine(url: str | None = None):
-    """Postgres when a URL is given (or DATABASE_URL is set); SQLite file otherwise."""
-    url = url if url is not None else os.environ.get("DATABASE_URL", "")
-    if not url:
-        if os.environ.get("APP_ENV") == "production":
-            raise RuntimeError("DATABASE_URL is required in production")
-        os.makedirs(".data", exist_ok=True)
-        url = "sqlite:///.data/app.db"
+    """Connects to DATABASE_URL (from .env or the environment). The app does not
+    start without one. Tests may pass a URL directly."""
+    url = url or get_database_url()
     if url.startswith("postgres://"):
         url = "postgresql://" + url[len("postgres://"):]
     if url.startswith("postgresql://"):
         url = "postgresql+psycopg2://" + url[len("postgresql://"):]
-    engine = create_engine(url, pool_pre_ping=True)
+    options = {"pool_pre_ping": True}
+    if on_vercel():
+        # Serverless: each invocation is short-lived, and Supabase's pooler already
+        # pools connections, so do not hold any open between requests.
+        options = {"poolclass": NullPool}
+    engine = create_engine(url, **options)
     if engine.dialect.name == "sqlite":
         @event.listens_for(engine, "connect")
         def _fk(dbapi_conn, _):
@@ -72,4 +75,11 @@ def init_db(engine):
     # Creates missing tables. When a later feature changes existing tables,
     # add Alembic migrations (see README).
     Base.metadata.create_all(engine)
+    if engine.dialect.name == "postgresql":
+        # Supabase exposes the public schema through its own REST API. Row Level
+        # Security with no policies blocks that route completely; this app connects
+        # as the table owner, which is not affected.
+        with engine.begin() as conn:
+            for table in Base.metadata.tables:
+                conn.execute(text(f'ALTER TABLE "{table}" ENABLE ROW LEVEL SECURITY'))
     return sessionmaker(engine, expire_on_commit=False)

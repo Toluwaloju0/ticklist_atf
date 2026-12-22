@@ -1,0 +1,27 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Ticklist</title>
+  <link rel="stylesheet" href="/css/style.css">
+</head>
+<body class="auth">
+  <main class="card">
+    <p class="brand">Ticklist</p>
+    <h1 id="title">Log in</h1>
+    <form id="form" novalidate>
+      <label for="identifier">Email or username</label>
+      <input id="identifier" name="identifier" autocomplete="username" autocapitalize="none" spellcheck="false">
+      <label for="password">Password</label>
+      <input id="password" name="password" type="password" autocomplete="current-password">
+      <p id="hint" class="hint" hidden>At least 8 characters.</p>
+      <p id="error" class="error" role="alert" hidden></p>
+      <button id="submit" class="primary">Log in</button>
+    </form>
+    <p class="switch"><span id="switch-text">New here?</span> <a id="switch-link" href="/signup">Create an account</a></p>
+  </main>
+  <script src="/js/config.js"></script>
+  <script src="/js/auth.js"></script>
+</body>
+</html>

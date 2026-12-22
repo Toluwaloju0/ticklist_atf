@@ -1,5 +1,5 @@
 """Creates (or resets) the judges' test account.
-Usage: TEST_USER=judge@example.com TEST_PASSWORD=... python -m scripts.seed"""
+DATABASE_URL comes from .env. Usage: TEST_USER=judge@example.com TEST_PASSWORD=... python -m scripts.seed"""
 import os
 import sys
 

@@ -1,0 +1,12 @@
+{
+  "name": "todo-app",
+  "version": "1.0.0",
+  "private": true,
+  "description": "To-do list web app with user accounts. The frontend is plain browser JavaScript in public/; the backend is Python (FastAPI) in app/.",
+  "scripts": {
+    "dev": "vercel dev",
+    "start": "uvicorn index:app --port 3000",
+    "seed": "python -m scripts.seed",
+    "test": "python -m pytest"
+  }
+}

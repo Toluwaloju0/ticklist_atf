@@ -1,0 +1,58 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Ticklist</title>
+  <link rel="stylesheet" href="/css/style.css">
+</head>
+<body class="app">
+  <header>
+    <p class="brand">Ticklist</p>
+    <span id="who"></span>
+    <button id="logout">Log out</button>
+  </header>
+  <p id="error" class="error banner" role="alert" hidden></p>
+  <div class="layout">
+    <nav aria-label="Your lists">
+      <h2>Your lists</h2>
+      <form id="new-list" class="add">
+        <input name="name" placeholder="New list name" aria-label="New list name" maxlength="100" autocomplete="off">
+        <button class="primary">Create</button>
+      </form>
+      <ul id="lists"></ul>
+      <p id="no-lists" class="empty" hidden>No lists yet. Name one above to get started.</p>
+    </nav>
+    <main>
+      <p id="pick" class="empty">Choose a list, or create a new one.</p>
+      <section id="detail" hidden>
+        <a href="#" class="back">← All lists</a>
+        <div class="title-row">
+          <h1 id="list-name"></h1>
+          <button id="rename">Rename</button>
+          <button id="delete-list" class="danger">Delete list</button>
+        </div>
+        <p id="count" class="hint" aria-live="polite"></p>
+        <form id="new-item" class="add">
+          <input name="text" placeholder="Add an item" aria-label="New item" maxlength="500" autocomplete="off">
+          <button class="primary">Add</button>
+        </form>
+        <ul id="items"></ul>
+      </section>
+    </main>
+  </div>
+  <dialog id="dialog">
+    <form method="dialog">
+      <h2 id="dialog-title"></h2>
+      <p id="dialog-message"></p>
+      <input id="dialog-input" aria-label="Value" autocomplete="off">
+      <div class="buttons">
+        <button value="cancel">Cancel</button>
+        <button id="dialog-ok" value="ok" class="primary">Save</button>
+      </div>
+    </form>
+  </dialog>
+  <script src="/js/config.js"></script>
+  <script src="/js/app.js"></script>
+</body>
+</html>
