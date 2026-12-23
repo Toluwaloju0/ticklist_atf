@@ -3,56 +3,99 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light dark">
   <title>Ticklist</title>
   <link rel="stylesheet" href="/css/style.css">
+  <script src="/js/theme.js"></script>
 </head>
 <body class="app">
+  <a class="skip" href="#main">Skip to main content</a>
   <header>
-    <p class="brand">Ticklist</p>
-    <span id="who"></span>
-    <button id="logout">Log out</button>
+    <h1 class="brand">Ticklist</h1>
+    <p class="who"><span class="sr-only">Signed in as </span><span id="who"></span></p>
+    <button id="theme" type="button">Dark mode</button>
+    <button id="logout" type="button">Log out</button>
   </header>
   <p id="error" class="error banner" role="alert" hidden></p>
+  <p id="status" class="sr-only" role="status"></p>
   <div class="layout">
-    <nav aria-label="Your lists">
-      <h2>Your lists</h2>
+    <nav aria-label="Lists">
+      <h2 id="lists-heading" tabindex="-1">Your lists</h2>
       <form id="new-list" class="add">
         <input name="name" placeholder="New list name" aria-label="New list name" maxlength="100" autocomplete="off">
         <button class="primary">Create</button>
       </form>
       <ul id="lists"></ul>
       <p id="no-lists" class="empty" hidden>No lists yet. Name one above to get started.</p>
+      <div id="shared-section" hidden>
+        <h2>Shared with you</h2>
+        <ul id="shared-lists"></ul>
+      </div>
     </nav>
-    <main>
+    <main id="main" tabindex="-1">
       <p id="pick" class="empty">Choose a list, or create a new one.</p>
-      <section id="detail" hidden>
-        <a href="#" class="back">← All lists</a>
+      <section id="detail" hidden aria-labelledby="list-name">
+        <a href="#" class="back"><span aria-hidden="true">←</span> All lists</a>
         <div class="title-row">
-          <h1 id="list-name"></h1>
-          <button id="rename">Rename</button>
-          <button id="delete-list" class="danger">Delete list</button>
+          <h2 id="list-name" tabindex="-1"></h2>
+          <button id="share" type="button">Share</button>
+          <button id="rename" type="button">Rename</button>
+          <button id="delete-list" type="button" class="danger">Delete list</button>
+          <button id="leave" type="button" class="danger" hidden>Leave list</button>
         </div>
-        <p id="count" class="hint" aria-live="polite"></p>
+        <p id="role-note" class="hint" hidden></p>
+        <p id="count" class="hint"></p>
         <form id="new-item" class="add">
           <input name="text" placeholder="Add an item" aria-label="New item" maxlength="500" autocomplete="off">
+          <input name="due_date" type="date" aria-label="Due date (optional)" title="Due date (optional)">
           <button class="primary">Add</button>
         </form>
+        <div class="toolbar">
+          <div class="filters" role="group" aria-label="Show items">
+            <button type="button" data-filter="all" aria-pressed="true" aria-controls="items">All</button>
+            <button type="button" data-filter="open" aria-pressed="false" aria-controls="items">Open</button>
+            <button type="button" data-filter="done" aria-pressed="false" aria-controls="items">Done</button>
+          </div>
+          <button id="clear-done" type="button" class="danger">Clear completed</button>
+        </div>
+        <p id="reorder-help" class="hint small" hidden>Reorder: drag the handle, or focus it and press Up or Down arrow (Home or End for the top or bottom).</p>
         <ul id="items"></ul>
       </section>
     </main>
   </div>
-  <dialog id="dialog">
+
+  <dialog id="dialog" aria-labelledby="dialog-title" aria-describedby="dialog-message">
     <form method="dialog">
       <h2 id="dialog-title"></h2>
       <p id="dialog-message"></p>
       <input id="dialog-input" aria-label="Value" autocomplete="off">
+      <div id="dialog-date-row" class="date-row" hidden>
+        <label for="dialog-date">Due date (optional)</label>
+        <input id="dialog-date" type="date">
+        <button type="button" id="dialog-date-clear">No due date</button>
+      </div>
       <div class="buttons">
         <button value="cancel">Cancel</button>
         <button id="dialog-ok" value="ok" class="primary">Save</button>
       </div>
     </form>
   </dialog>
+
+  <dialog id="share-dialog" aria-labelledby="share-title">
+    <h2 id="share-title">Share list</h2>
+    <p class="hint">People you share with can add, edit, tick, reorder and delete items. Only you can rename, delete or share the list.</p>
+    <form id="share-form" class="add">
+      <input id="share-input" name="identifier" aria-label="Email or username of the person to share with" placeholder="Email or username" autocomplete="off" autocapitalize="none" spellcheck="false" aria-describedby="share-error">
+      <button class="primary">Share</button>
+    </form>
+    <p id="share-error" class="error" role="alert" hidden></p>
+    <h3>People with access</h3>
+    <ul id="people"></ul>
+    <div class="buttons"><button type="button" id="share-close" class="primary">Done</button></div>
+  </dialog>
+
   <script src="/js/config.js"></script>
+  <script src="/js/vendor/sortable.min.js"></script>
   <script src="/js/app.js"></script>
 </body>
 </html>

@@ -1,6 +1,6 @@
-from datetime import datetime, timezone
+from datetime import date, datetime, timezone
 
-from sqlalchemy import (Boolean, DateTime, ForeignKey, Integer, String, create_engine, event, text)
+from sqlalchemy import (Boolean, Date, DateTime, ForeignKey, Integer, String, create_engine, event, inspect, text)
 from sqlalchemy.pool import NullPool
 from sqlalchemy.orm import DeclarativeBase, Mapped, mapped_column, relationship, sessionmaker
 
@@ -39,6 +39,15 @@ class TodoList(Base):
     name: Mapped[str] = mapped_column(String(100))
     created_at: Mapped[datetime] = mapped_column(DateTime, default=utcnow)
     items: Mapped[list["Item"]] = relationship(cascade="all, delete-orphan", passive_deletes=True)
+    members: Mapped[list["ListMember"]] = relationship(cascade="all, delete-orphan", passive_deletes=True)
+
+
+class ListMember(Base):
+    """Someone a list is shared with. The owner is TodoList.user_id, not a row here."""
+    __tablename__ = "list_members"
+    list_id: Mapped[int] = mapped_column(ForeignKey("lists.id", ondelete="CASCADE"), primary_key=True)
+    user_id: Mapped[int] = mapped_column(ForeignKey("users.id", ondelete="CASCADE"), primary_key=True, index=True)
+    created_at: Mapped[datetime] = mapped_column(DateTime, default=utcnow)
 
 
 class Item(Base):
@@ -47,6 +56,8 @@ class Item(Base):
     list_id: Mapped[int] = mapped_column(ForeignKey("lists.id", ondelete="CASCADE"), index=True)
     text: Mapped[str] = mapped_column(String(500))
     done: Mapped[bool] = mapped_column(Boolean, default=False)
+    due_date: Mapped[date | None] = mapped_column(Date, nullable=True)
+    position: Mapped[int] = mapped_column(Integer, default=0)  # manual order inside the list
     created_at: Mapped[datetime] = mapped_column(DateTime, default=utcnow)
 
 
@@ -71,10 +82,28 @@ def make_engine(url: str | None = None):
     return engine
 
 
+# Columns added after the first release. create_all() only creates missing tables, so
+# databases made earlier get these added here. Safe to run on every start.
+ADDED_COLUMNS = {"items": {"due_date": "DATE", "position": "INTEGER"}}
+
+
+def upgrade_schema(engine):
+    postgres = engine.dialect.name == "postgresql"
+    with engine.begin() as conn:
+        for table, columns in ADDED_COLUMNS.items():
+            existing = {c["name"] for c in inspect(conn).get_columns(table)}
+            for name, ddl in columns.items():
+                if name not in existing:
+                    guard = "IF NOT EXISTS " if postgres else ""  # two instances may start together
+                    conn.execute(text(f'ALTER TABLE "{table}" ADD COLUMN {guard}{name} {ddl}'))
+        conn.execute(text("UPDATE items SET position = id WHERE position IS NULL"))
+
+
 def init_db(engine):
-    # Creates missing tables. When a later feature changes existing tables,
-    # add Alembic migrations (see README).
+    # Creates missing tables and adds columns introduced by later releases. For bigger
+    # schema changes, move to Alembic migrations (see README).
     Base.metadata.create_all(engine)
+    upgrade_schema(engine)
     if engine.dialect.name == "postgresql":
         # Supabase exposes the public schema through its own REST API. Row Level
         # Security with no policies blocks that route completely; this app connects

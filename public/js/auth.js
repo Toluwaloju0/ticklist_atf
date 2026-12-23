@@ -31,5 +31,7 @@ $('form').addEventListener('submit', async (event) => {
     $('error').textContent = err instanceof TypeError ? 'Cannot reach the server. Check your connection.' : err.message;
     $('error').hidden = false;
     $('submit').disabled = false;
+    // Put the keyboard where the problem is: the first empty field, else the password.
+    ($('identifier').value.trim() ? $('password') : $('identifier')).focus();
   }
 });

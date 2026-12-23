@@ -3,18 +3,21 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light dark">
   <title>Ticklist</title>
   <link rel="stylesheet" href="/css/style.css">
+  <script src="/js/theme.js"></script>
 </head>
 <body class="auth">
+  <button id="theme" type="button" class="theme-corner">Dark mode</button>
   <main class="card">
     <p class="brand">Ticklist</p>
     <h1 id="title">Log in</h1>
     <form id="form" novalidate>
       <label for="identifier">Email or username</label>
-      <input id="identifier" name="identifier" autocomplete="username" autocapitalize="none" spellcheck="false">
+      <input id="identifier" name="identifier" autocomplete="username" autocapitalize="none" spellcheck="false" aria-describedby="error">
       <label for="password">Password</label>
-      <input id="password" name="password" type="password" autocomplete="current-password">
+      <input id="password" name="password" type="password" autocomplete="current-password" aria-describedby="hint error">
       <p id="hint" class="hint" hidden>At least 8 characters.</p>
       <p id="error" class="error" role="alert" hidden></p>
       <button id="submit" class="primary">Log in</button>

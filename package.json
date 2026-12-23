@@ -7,6 +7,7 @@
     "dev": "vercel dev",
     "start": "uvicorn index:app --port 3000",
     "seed": "python -m scripts.seed",
-    "test": "python -m pytest"
+    "test": "python -m pytest",
+    "test:browser": "python -m pytest tests/browser"
   }
 }
