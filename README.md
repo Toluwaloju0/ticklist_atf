@@ -41,8 +41,8 @@ uvicorn index:app --reload --port 3000                # http://localhost:3000
 
 
 # Test User Account
-## Username: charityfidelis
-## Password: Fidelis@123
+### Username: charityfidelis
+### Password: Fidelis@123
 
 ## Tests
 ```bash
