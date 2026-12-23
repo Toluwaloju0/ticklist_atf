@@ -2,8 +2,6 @@
 
 A to-do list web app with user accounts.
 
-[![CI](../../actions/workflows/ci.yml/badge.svg)](../../actions/workflows/ci.yml)
-
 ## What was built
 - Sign up with email or username, log in, log out; sessions last 7 days
 - Create, rename and delete (with confirmation) lists
@@ -19,6 +17,8 @@ A to-do list web app with user accounts.
 - **Dark mode**: follows the device setting, with a toggle that remembers your choice
 - **Automated tests on every push** (GitHub Actions)
 
+[![CI](../../actions/workflows/ci.yml/badge.svg)](../../actions/workflows/ci.yml)
+
 ## Stack and hosting
 Python 3.13, FastAPI, SQLAlchemy, plain HTML/CSS/JavaScript (no build step).
 Hosting: **Vercel**. Database: **Supabase** (PostgreSQL).
@@ -28,9 +28,6 @@ The app will not start unless `DATABASE_URL` is set. It reads it from the `.env`
 root (copy `.env.example` to `.env`). On Vercel there is no `.env` file, so the same variable is set
 under Project > Settings > Environment Variables instead. Without it you get:
 `ConfigError: DATABASE_URL is not set ...`
-
-Use Supabase's **Transaction pooler** connection string (Project > Connect, port 6543). The "Direct
-connection" string does not work from Vercel, because it needs IPv6.
 
 ## Run locally
 Needs Python 3.11 or newer and a `DATABASE_URL` in `.env`: your Supabase string, or any Postgres.
@@ -42,8 +39,10 @@ pip install -r requirements-dev.txt
 uvicorn index:app --reload --port 3000                # http://localhost:3000
 ```
 
-With the Vercel CLI you can instead run `vercel dev` (needs a Vercel login and `vercel link`).
-Tables are created, and older databases upgraded, automatically when the app starts.
+
+## Test User Account
+# Username: charityfidelis
+# Password: Fidelis@123
 
 ## Tests
 ```bash
